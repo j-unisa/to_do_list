@@ -4,9 +4,11 @@ import sqlite3
 app = Flask(__name__)
 
 def init_db():
+    """Initializes the database table if it does not exist."""
     connection = sqlite3.connect("to_do_list.db")
     db = connection.cursor()
-    # Create table if it doesn't exist
+    
+    # Schema definition: Create a simple table with an auto-incrementing ID    
     db.execute("""
         CREATE TABLE IF NOT EXISTS to_do_list (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -16,22 +18,20 @@ def init_db():
     connection.commit()
     connection.close()
 
-# Initialize the DB when the script runs
+# Run initialization on startup to ensure DB exists
 init_db()
 
 @app.route('/')
 def index():
-    # Creates access to database
+    """Homepage: Fetches and displays all active tasks."""    
     connection = sqlite3.connect("to_do_list.db")
-
-    # Enables ability for SQL queries
     db = connection.cursor()
 
+    # Retrieve all tasks to render in the template    
     all_tasks = db.execute("SELECT id, task FROM to_do_list")
-
-    # List of tuples (each tuple contains id and task)
     all_tasks = all_tasks.fetchall()
 
+    # Always close the connection to prevent resource leaks
     connection.close()
 
     return render_template("index.html", all_tasks=all_tasks)
@@ -39,13 +39,13 @@ def index():
 
 @app.route('/add_task', methods=["POST"])
 def add_task():
+    """Handles form submission to create a new task."""
     connection = sqlite3.connect("to_do_list.db")
     db = connection.cursor()
 
-
     task = request.form.get("task")
 
-    # VALIDATION: Only add to DB if the user actually typed something
+    # Server-side Validation: Ensure the user didn't submit an empty form
     if task:
         db.execute("INSERT INTO to_do_list (task) VALUES (?)", (task,))
         connection.commit()
@@ -56,17 +56,18 @@ def add_task():
 
 @app.route('/delete_task/<task_id>', methods=['DELETE'])
 def delete_task(task_id):
+    """API Endpoint: Deletes a specific task via AJAX request."""
     connection = sqlite3.connect("to_do_list.db")
     db = connection.cursor()
 
-    # Remove task from database
+    # Using placeholders (?) to prevent SQL Injection
     db.execute("DELETE FROM to_do_list WHERE id=?", (task_id,))
     connection.commit()
     connection.close()
 
+    # Return JSON response so the frontend knows the deletion succeeded
     return jsonify({'message': 'Task deleted'}), 200
 
 
 if __name__ == '__main__':
     app.run(debug=True)
-    
