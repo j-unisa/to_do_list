@@ -8,6 +8,7 @@ Index
 <div>
     <h2>Tasks</h2>
     <ul>
+        <!-- task[0] = ID, task[1] = Task Content -->
         {% for task in all_tasks %}
             <li data-task_id="{{ task[0] }}">
                 {{ task[1] }}
