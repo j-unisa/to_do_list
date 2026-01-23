@@ -11,7 +11,7 @@ Index
         {% for task in all_tasks %}
             <li data-task_id="{{ task[0] }}">
                 {{ task[1] }}
-                <button onclick="delete_task('{{ task[0] }}')">x</button>
+                <button onclick="delete_task('{{ task[0] }}', this)">x</button>
             </li>
         {% endfor %}
     </ul>
